@@ -218,3 +218,30 @@ namespace:
             type: float
             nullable: true
             description: "Is the outcome/exposure pair a control?"
+
+# Platform specific configuration.
+#
+# The SCC result tables grow quickly (one row per analysis x outcome x target
+# cohort per database), so on PostgreSQL they are partitioned by site and then
+# by analysis. This matches the hierarchy used by the reporting layer.
+#
+# ResultModelManager creates any missing partitions during an upload, so a new
+# site provides data without any manual partition management. The partition key
+# must be part of the primary key, which holds for all three tables below.
+platforms:
+  postgresql:
+    namespace:
+      scc:
+        tables:
+          scc_result:
+            partition_by: LIST (database_id)
+            sub_partition_by: LIST (analysis_id)
+          scc_stat:
+            partition_by: LIST (database_id)
+            sub_partition_by: LIST (analysis_id)
+          scc_diagnostics_summary:
+            partition_by: LIST (database_id)
+            sub_partition_by: LIST (analysis_id)
+  sql_server: {}
+  sqlite: {}
+  duckdb: {}
