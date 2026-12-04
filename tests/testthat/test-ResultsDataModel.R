@@ -94,11 +94,17 @@ testCreateSchema <- function(connectionDetails, resultsDatabaseSchema) {
     )
   )
   specifications <- getResultsDataModelSpecifications()
-  for (tableName in unique(specifications$tableName)) {
+  # Table keys in the specification are unprefixed; the namespace prefix is
+  # applied when the tables are created.
+  tables <- specifications |>
+    dplyr::select("namespacePrefix", "tableName") |>
+    dplyr::distinct() |>
+    dplyr::mutate(physicalName = paste0(.data$namespacePrefix, .data$tableName))
+  for (i in seq_len(nrow(tables))) {
     expect_true(DatabaseConnector::existsTable(
       connection = connection,
       databaseSchema = resultsDatabaseSchema,
-      tableName = tableName
+      tableName = tables$physicalName[i]
     ))
   }
   # Bad schema name

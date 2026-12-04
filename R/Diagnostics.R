@@ -256,7 +256,7 @@ runSccDiagnostics <- function(connection,
   }
 
   # Export all results at once via Manager (always export, even if empty)
-  resultExportManager$exportDataFrame(diagnosticResults, "scc_diagnostics_summary")
+  resultExportManager$exportDataFrame(diagnosticResults, "diagnostics_summary")
 
   if (nrow(diagnosticResults) > 0) {
     ParallelLogger::logInfo(sprintf("Completed %d diagnostic tests", nrow(diagnosticResults)))

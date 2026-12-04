@@ -19,14 +19,14 @@ library(testthat)
 
 # Helper: read the scc_result CSV from an export directory, if it exists
 readSccResult <- function(exportPath) {
-    resultFile <- file.path(exportPath, "scc_result.csv")
+    resultFile <- file.path(exportPath, "result.csv")
     if (!file.exists(resultFile)) {
         return(NULL)
     }
     read.csv(resultFile)
 }
 
-# Expected columns in scc_result.csv
+# Expected columns in result.csv
 expectedResultCols <- c(
     "target_cohort_id", "outcome_cohort_id", "rr",
     "lb_95", "ub_95", "p_value", "num_outcomes_exposed",
@@ -56,7 +56,7 @@ test_that("Default parameters produce valid results", {
     checkManifestFiles(resultPath)
 
     result <- readSccResult(resultPath)
-    expect_true(!is.null(result), info = "scc_result.csv should be written")
+    expect_true(!is.null(result), info = "result.csv should be written")
     expect_true(nrow(result) > 0, info = "Should produce at least one estimate")
     expect_true(all(expectedResultCols %in% names(result)),
         info = paste(
@@ -90,7 +90,7 @@ test_that("Analysis settings are exported correctly", {
     )
 
     # Verify analysis settings CSV
-    settingsFile <- file.path(resultPath, "scc_analysis_setting.csv")
+    settingsFile <- file.path(resultPath, "analysis_setting.csv")
     expect_true(file.exists(settingsFile))
     settings <- read.csv(settingsFile)
     expect_equal(settings$analysis_id, 42)
@@ -284,7 +284,7 @@ test_that("extractResults = FALSE skips CSV export", {
     )
 
     # No result CSV should be written when results are not extracted
-    expect_false(file.exists(file.path(resultPath, "scc_result.csv")),
+    expect_false(file.exists(file.path(resultPath, "result.csv")),
         info = "scc_result.csv should not exist when extractResults = FALSE"
     )
 })
@@ -429,7 +429,7 @@ test_that("Negative controls and calibration run correctly", {
 
     # Check results file for calibrated columns
     result <- readSccResult(resultPath)
-    expect_true(!is.null(result), info = "scc_result.csv should be written")
+    expect_true(!is.null(result), info = "result.csv should be written")
     expect_true("calibrated_rr" %in% names(result), info = "Calibrated RR column missing")
     expect_true("calibrated_p_value" %in% names(result), info = "Calibrated p-value missing")
 
@@ -439,7 +439,7 @@ test_that("Negative controls and calibration run correctly", {
     expect_true(nrow(targetRow) == 1)
 
     # Check diagnostics file for EASE
-    diagFile <- file.path(resultPath, "scc_diagnostics_summary.csv")
+    diagFile <- file.path(resultPath, "diagnostics_summary.csv")
     expect_true(file.exists(diagFile))
     diagnostics <- read.csv(diagFile)
     
@@ -495,7 +495,7 @@ test_that("Exposure-based negative controls do not contaminate outcomes", {
     expect_true(all(result$outcome_cohort_id == 3))
 
     # scc_stat should likewise never report an exposure id as an outcome id.
-    statFile <- file.path(resultPath, "scc_stat.csv")
+    statFile <- file.path(resultPath, "stat.csv")
     if (file.exists(statFile)) {
         stat <- read.csv(statFile)
         expect_false(any(stat$outcome_cohort_id %in% c(1, 2)),
@@ -533,7 +533,7 @@ test_that("scc_outcome_exposure reflects the full input exposure-outcome list", 
         runDiagnostics = FALSE
     )
 
-    oeFile <- file.path(resultPath, "scc_outcome_exposure.csv")
+    oeFile <- file.path(resultPath, "outcome_exposure.csv")
     expect_true(file.exists(oeFile))
     oe <- read.csv(oeFile)
 
@@ -635,11 +635,11 @@ test_that("All result files are exported even when no estimates are produced", {
     )
 
     for (f in c(
-        "scc_analysis_setting.csv",
-        "scc_result.csv",
-        "scc_stat.csv",
-        "scc_diagnostics_summary.csv",
-        "scc_outcome_exposure.csv"
+        "analysis_setting.csv",
+        "result.csv",
+        "stat.csv",
+        "diagnostics_summary.csv",
+        "outcome_exposure.csv"
     )) {
         expect_true(file.exists(file.path(resultPath, f)),
             info = paste(f, "should always be exported")

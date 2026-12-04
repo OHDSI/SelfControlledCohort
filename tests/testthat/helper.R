@@ -16,7 +16,21 @@ checkManifestFiles <- function(rootDir) {
   checkmate::expect_file_exists(file.path(rootDir, "manifest.json"))
   manifest <- jsonlite::read_json(file.path(rootDir, "manifest.json"))
 
-  for (file in manifest$files) {
+  # Manifest v2 records each file as an object with its checksum and row count.
+  # Earlier manifests recorded a plain array of file names.
+  files <- manifest$files
+  if (length(files) && is.list(files[[1]])) {
+    fileNames <- vapply(files, function(f) f$file, character(1))
+    # Each entry should carry a checksum and a row count
+    for (f in files) {
+      checkmate::assert_string(f$checksum)
+      checkmate::assert_count(f$rowCount)
+    }
+  } else {
+    fileNames <- unlist(files)
+  }
+
+  for (file in fileNames) {
     checkmate::assertFileExists(file.path(rootDir, file))
   }
 }

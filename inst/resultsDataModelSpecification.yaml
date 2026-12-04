@@ -1,0 +1,247 @@
+version: "1.0"
+
+namespace:
+  scc:
+    # Table keys are unprefixed; the namespace supplies the scc_ prefix so the
+    # tables are created as scc_result, scc_stat, etc. Keys must match the CSV
+    # file names produced by the exporter.
+    prefix: "scc_"
+    description: "SelfControlledCohort results data model"
+    tables:
+      analysis_setting:
+        columns:
+          - name: analysis_id
+            type: int
+            primary_key: true
+            description: "Unique identifier for the analysis setting"
+          - name: description
+            type: varchar
+            nullable: true
+            description: "Description of the analysis"
+          - name: settings
+            type: varchar
+            nullable: true
+            description: "Settings related to the analysis"
+      result:
+        columns:
+          - name: database_id
+            type: varchar
+            primary_key: true
+            description: "Unique identifier for the database"
+          - name: analysis_id
+            type: int
+            primary_key: true
+            description: "Identifier for the associated analysis"
+          - name: outcome_cohort_id
+            type: bigint
+            primary_key: true
+            description: "Identifier for the outcome cohort"
+          - name: target_cohort_id
+            type: bigint
+            primary_key: true
+            description: "Identifier for the target cohort"
+          - name: rr
+            type: float
+            nullable: true
+            description: "Relative risk calculated from the study"
+          - name: se_log_rr
+            type: float
+            nullable: true
+            description: "Standard error of the log relative risk"
+          - name: lb_95
+            type: float
+            nullable: true
+            description: "Lower bound of the 95% confidence interval"
+          - name: ub_95
+            type: float
+            nullable: true
+            description: "Upper bound of the 95% confidence interval"
+          - name: p_value
+            type: float
+            nullable: true
+            description: "P-value indicating statistical significance"
+          - name: calibrated_rr
+            type: float
+            nullable: true
+            description: "Calibrated relative risk"
+          - name: calibrated_se_log_rr
+            type: float
+            nullable: true
+            description: "Standard error of the calibrated log relative risk"
+          - name: calibrated_lb_95
+            type: float
+            nullable: true
+            description: "Lower bound of the 95% confidence interval for calibrated results"
+          - name: calibrated_ub_95
+            type: float
+            nullable: true
+            description: "Upper bound of the 95% confidence interval for calibrated results"
+          - name: calibrated_p_value
+            type: float
+            nullable: true
+            description: "P-value for calibrated results"
+          - name: num_persons
+            type: float
+            nullable: true
+            description: "person count"
+          - name: time_at_risk_exposed
+            type: float
+            nullable: true
+            description: "Time at risk exposed"
+          - name: time_at_risk_unexposed
+            type: float
+            nullable: true
+            description: "Time at risk unexposed"
+          - name: num_outcomes_exposed
+            type: float
+            nullable: true
+            min_cell_count: true
+            description: "Cases while exposed"
+          - name: num_outcomes_unexposed
+            type: float
+            nullable: true
+            min_cell_count: true
+            description: "Cases while unexposed"
+          - name: num_exposures
+            type: float
+            nullable: true
+            min_cell_count: true
+            description: "Number of exposures"
+          - name: i2
+            type: float
+            nullable: true
+            min_cell_count: true
+            description: "I^2 statistic. Used in meta-analytic results only"
+      stat:
+        columns:
+          - name: database_id
+            type: varchar
+            primary_key: true
+            description: "Unique identifier for the database"
+          - name: analysis_id
+            type: int
+            primary_key: true
+            description: "Identifier for the associated analysis"
+          - name: outcome_cohort_id
+            type: bigint
+            primary_key: true
+            description: "Identifier for the outcome cohort"
+          - name: target_cohort_id
+            type: bigint
+            primary_key: true
+            description: "Identifier for the target cohort"
+          - name: stat_type
+            type: varchar
+            nullable: true
+            description: "Type of statistical measure"
+          - name: mean
+            type: float
+            nullable: true
+            description: "Mean value of the statistic"
+          - name: sd
+            type: float
+            nullable: true
+            description: "Standard deviation of the statistic"
+          - name: minimum
+            type: float
+            nullable: true
+            description: "Minimum value in the dataset"
+          - name: p10
+            type: float
+            nullable: true
+            description: "10th percentile value"
+          - name: p25
+            type: float
+            nullable: true
+            description: "25th percentile value"
+          - name: median
+            type: float
+            nullable: true
+            description: "Median value"
+          - name: p75
+            type: float
+            nullable: true
+            description: "75th percentile value"
+          - name: p90
+            type: float
+            nullable: true
+            description: "90th percentile value"
+          - name: maximum
+            type: float
+            nullable: true
+            description: "Maximum value in the dataset"
+          - name: total
+            type: float
+            nullable: true
+            description: "Total count or total value of the statistic"
+      diagnostics_summary:
+        columns:
+          - name: database_id
+            type: varchar
+            primary_key: true
+            description: "Unique identifier for the database"
+          - name: analysis_id
+            type: int
+            primary_key: true
+            description: "Identifier for the associated analysis"
+          - name: outcome_cohort_id
+            type: bigint
+            primary_key: true
+            description: "Identifier for the outcome cohort"
+          - name: target_cohort_id
+            type: bigint
+            primary_key: true
+            description: "Identifier for the target cohort"
+          - name: diagnostic_name
+            type: varchar
+            primary_key: true
+            description: "Name of the diagnostic test"
+          - name: diagnostic_value
+            type: float
+            nullable: true
+            description: "Value associated with the diagnostic test"
+          - name: pass
+            type: int
+            nullable: true
+            description: "Indicator of whether the diagnostic test passed"
+      outcome_exposure:
+        columns:
+          - name: outcome_cohort_id
+            type: bigint
+            primary_key: true
+            description: "Identifier for the outcome cohort"
+          - name: target_cohort_id
+            type: bigint
+            primary_key: true
+            description: "Identifier for the target cohort"
+          - name: true_effect_size
+            type: float
+            nullable: true
+            description: "Is the outcome/exposure pair a control?"
+
+# Platform specific configuration.
+#
+# The SCC result tables grow quickly (one row per analysis x outcome x target
+# cohort per database), so on PostgreSQL they are partitioned by site and then
+# by analysis. This matches the hierarchy used by the reporting layer.
+#
+# ResultModelManager creates any missing partitions during an upload, so a new
+# site provides data without any manual partition management. The partition key
+# must be part of the primary key, which holds for all three tables below.
+platforms:
+  postgresql:
+    namespace:
+      scc:
+        tables:
+          result:
+            partition_by: LIST (database_id)
+            sub_partition_by: LIST (analysis_id)
+          stat:
+            partition_by: LIST (database_id)
+            sub_partition_by: LIST (analysis_id)
+          diagnostics_summary:
+            partition_by: LIST (database_id)
+            sub_partition_by: LIST (analysis_id)
+  sql_server: {}
+  sqlite: {}
+  duckdb: {}

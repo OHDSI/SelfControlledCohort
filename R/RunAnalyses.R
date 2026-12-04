@@ -191,7 +191,7 @@ runSccAnalyses <- function(connectionDetails,
 }
 
 .createSccResultsRef <- function(analysisId) {
-  name <- file.path(paste0("A_", analysisId), "scc_result.csv")
+  name <- file.path(paste0("A_", analysisId), "result.csv")
   return(name)
 }
 
