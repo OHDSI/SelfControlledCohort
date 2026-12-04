@@ -261,7 +261,7 @@ getDefaultExportManager <- function(resultExportPath, databaseId) {
     calibratedResults <- Filter(Negate(is.null), calibratedResults)
     if (length(calibratedResults) > 0) {
       allCalibrated <- dplyr::bind_rows(calibratedResults)
-      resultExportManager$exportDataFrame(allCalibrated, "scc_result")
+      resultExportManager$exportDataFrame(allCalibrated, "result")
     }
   } else {
     # No controls, just export raw results. Stream the results table in batches
@@ -275,7 +275,7 @@ getDefaultExportManager <- function(resultExportPath, databaseId) {
         }
         batch$i2 <- NA_real_
 
-        resultExportManager$exportDataFrame(batch, "scc_result", append = !firstBatch)
+        resultExportManager$exportDataFrame(batch, "result", append = !firstBatch)
         firstBatch <<- FALSE
         return(invisible(NULL))
       }
@@ -638,7 +638,7 @@ runSelfControlledCohort <- function(connectionDetails = NULL,
     settings = settingsString
   )
 
-  resultExportManager$exportDataFrame(sccAnalysisSetting, "scc_analysis_setting", append = FALSE)
+  resultExportManager$exportDataFrame(sccAnalysisSetting, "analysis_setting", append = FALSE)
 
   runSccRiskWindows(
     connection = connection,
@@ -780,7 +780,7 @@ runSelfControlledCohort <- function(connectionDetails = NULL,
         true_effect_size = numeric(0)
       )
     }
-    resultExportManager$exportDataFrame(outcomeExposurePairs, "scc_outcome_exposure")
+    resultExportManager$exportDataFrame(outcomeExposurePairs, "outcome_exposure")
 
     # 5. Export final results (scc_result). When no effect estimates were
     #    produced, write an empty scc_result so the export folder is consistent.
@@ -819,7 +819,7 @@ runSelfControlledCohort <- function(connectionDetails = NULL,
         num_exposures = numeric(0),
         i2 = numeric(0)
       )
-      resultExportManager$exportDataFrame(emptyResult, "scc_result")
+      resultExportManager$exportDataFrame(emptyResult, "result")
     }
 
     resultExportManager$writeManifest(

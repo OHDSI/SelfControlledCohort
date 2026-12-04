@@ -1,16 +1,18 @@
-{DEFAULT @scc_analysis_setting = scc_analysis_setting}
-{DEFAULT @scc_result = scc_result}
-{DEFAULT @scc_stat = scc_stat}
-{DEFAULT @scc_diagnostics_summary = scc_diagnostics_summary}
-{DEFAULT @scc_outcome_exposure = scc_outcome_exposure}
+-- Table keys are unprefixed; the namespace supplies the scc_ prefix so the
+-- resulting table names are scc_analysis_setting, scc_result, etc.
+{DEFAULT @analysis_setting = scc_analysis_setting}
+{DEFAULT @result = scc_result}
+{DEFAULT @stat = scc_stat}
+{DEFAULT @diagnostics_summary = scc_diagnostics_summary}
+{DEFAULT @outcome_exposure = scc_outcome_exposure}
 
-create table @database_schema.@table_prefix@scc_analysis_setting (
+create table @database_schema.@table_prefix@analysis_setting (
    analysis_id INT PRIMARY KEY,
    description VARCHAR,
    settings VARCHAR
 );
 
-create table @database_schema.@table_prefix@scc_result (
+create table @database_schema.@table_prefix@result (
     database_id VARCHAR NOT NULL,
     analysis_id INT NOT NULL,
     outcome_cohort_id BIGINT NOT NULL,
@@ -45,7 +47,7 @@ create table @database_schema.@table_prefix@scc_result (
     PRIMARY KEY (database_id, analysis_id, outcome_cohort_id, target_cohort_id)
 );
 
-create TABLE @database_schema.@table_prefix@scc_stat (
+create TABLE @database_schema.@table_prefix@stat (
     database_id VARCHAR NOT NULL,
     analysis_id INT NOT NULL,
     outcome_cohort_id BIGINT NOT NULL,
@@ -64,7 +66,7 @@ create TABLE @database_schema.@table_prefix@scc_stat (
     PRIMARY KEY (database_id, analysis_id, outcome_cohort_id, target_cohort_id, stat_type)
 );
 
-create TABLE @database_schema.@table_prefix@scc_diagnostics_summary (
+create TABLE @database_schema.@table_prefix@diagnostics_summary (
     database_id VARCHAR NOT NULL,
     analysis_id INT NOT NULL,
     outcome_cohort_id BIGINT NOT NULL,
@@ -75,7 +77,7 @@ create TABLE @database_schema.@table_prefix@scc_diagnostics_summary (
     PRIMARY KEY (database_id, analysis_id, outcome_cohort_id, target_cohort_id, diagnostic_name)
 );
 
-create TABLE @database_schema.@table_prefix@scc_outcome_exposure (
+create TABLE @database_schema.@table_prefix@outcome_exposure (
     outcome_cohort_id BIGINT NOT NULL,
     target_cohort_id BIGINT NOT NULL,
     true_effect_size NUMERIC,

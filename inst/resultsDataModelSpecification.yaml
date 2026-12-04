@@ -2,13 +2,13 @@ version: "1.0"
 
 namespace:
   scc:
-    # Tables already carry the "scc_" prefix in their names (matching the
-    # hand-written migration SQL), so the namespace prefix is empty to avoid
-    # double-prefixing.
-    prefix: ""
+    # Table keys are unprefixed; the namespace supplies the scc_ prefix so the
+    # tables are created as scc_result, scc_stat, etc. Keys must match the CSV
+    # file names produced by the exporter.
+    prefix: "scc_"
     description: "SelfControlledCohort results data model"
     tables:
-      scc_analysis_setting:
+      analysis_setting:
         columns:
           - name: analysis_id
             type: int
@@ -22,7 +22,7 @@ namespace:
             type: varchar
             nullable: true
             description: "Settings related to the analysis"
-      scc_result:
+      result:
         columns:
           - name: database_id
             type: varchar
@@ -112,7 +112,7 @@ namespace:
             nullable: true
             min_cell_count: true
             description: "I^2 statistic. Used in meta-analytic results only"
-      scc_stat:
+      stat:
         columns:
           - name: database_id
             type: varchar
@@ -174,7 +174,7 @@ namespace:
             type: float
             nullable: true
             description: "Total count or total value of the statistic"
-      scc_diagnostics_summary:
+      diagnostics_summary:
         columns:
           - name: database_id
             type: varchar
@@ -204,7 +204,7 @@ namespace:
             type: int
             nullable: true
             description: "Indicator of whether the diagnostic test passed"
-      scc_outcome_exposure:
+      outcome_exposure:
         columns:
           - name: outcome_cohort_id
             type: bigint
@@ -233,13 +233,13 @@ platforms:
     namespace:
       scc:
         tables:
-          scc_result:
+          result:
             partition_by: LIST (database_id)
             sub_partition_by: LIST (analysis_id)
-          scc_stat:
+          stat:
             partition_by: LIST (database_id)
             sub_partition_by: LIST (analysis_id)
-          scc_diagnostics_summary:
+          diagnostics_summary:
             partition_by: LIST (database_id)
             sub_partition_by: LIST (analysis_id)
   sql_server: {}

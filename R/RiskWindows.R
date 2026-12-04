@@ -185,7 +185,7 @@ runSccRiskWindows <- function(connection,
   lapply(tables, function(table) {
     exportManager$exportQuery(connection,
                               resultQuery,
-                              "scc_stat",
+                              "stat",
                               table = table,
                               analysis_id = analysisId,
                               append = table != "#tx_distribution")
@@ -215,7 +215,7 @@ runSccRiskWindows <- function(connection,
       maximum = numeric(0),
       total = numeric(0)
     )
-    exportManager$exportDataFrame(emptyStat, "scc_stat")
+    exportManager$exportDataFrame(emptyStat, "stat")
   }
 }
 
